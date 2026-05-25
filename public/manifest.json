@@ -1,0 +1,24 @@
+{
+  "short_name": "TaskFlow",
+  "name": "TaskFlow PWA Task Manager",
+  "description": "A modern, voice-enabled, offline-first personal task tracker.",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#0d0d0d",
+  "theme_color": "#0d0d0d",
+  "display": "standalone",
+  "orientation": "any"
+}

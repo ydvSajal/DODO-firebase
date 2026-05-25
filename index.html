@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TaskFlow — Minimal List & Colourful Calendar PWA</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Syne:wght@600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet"/>
+  
+  <!-- Manifest for PWA -->
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0d0d0d">
+</head>
+<body class="theme-system">
+
+  <!-- HERO / LANDING -->
+  <section class="landing-hero">
+    <!-- Floating Glassmorphic Capsule Navbar -->
+    <nav class="landing-nav">
+      <div class="landing-nav-logo">
+        <span>task<em>flow</em></span>
+      </div>
+      <div class="landing-nav-links">
+        <a href="#features" id="nav-link-features">Features</a>
+        <a href="#security" id="nav-link-security">Security</a>
+        <a href="#technology" id="nav-link-tech">PWA Tech</a>
+      </div>
+      <div class="landing-nav-actions">
+        <button id="landing-nav-login-btn" class="nav-btn-secondary" type="button">Log in</button>
+        <button id="landing-nav-google-btn" class="nav-btn-primary" type="button">Get Started</button>
+      </div>
+    </nav>
+
+    <!-- Background Orbs / Glow Blurs -->
+    <div class="landing-glow-top"></div>
+    <div class="landing-orb orb-a"></div>
+    <div class="landing-orb orb-b"></div>
+    <div class="landing-orb orb-c"></div>
+
+    <!-- Centered Hero Content -->
+    <div class="landing-content">
+      <!-- Decorative Ornament -->
+      <div class="landing-ornament">
+        <svg width="120" height="32" viewBox="0 0 120 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M10 16C30 16 40 24 60 24C80 24 90 16 110 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.25"/>
+          <path d="M30 12C45 12 50 8 60 8C70 8 75 12 90 12" stroke="currentColor" stroke-width="1" stroke-linecap="round" opacity="0.2"/>
+          <circle cx="60" cy="16" r="3.5" fill="currentColor" opacity="0.35"/>
+        </svg>
+      </div>
+
+      <span class="eyebrow">TaskFlow PWA</span>
+      <h1>Plan <em>faster</em>. Focus <em>deeper</em>. Stay organized.</h1>
+      <p class="landing-lead">
+        A premium glassmorphic workspace with secure Firebase sync, voice quick-add, visual calendar awareness, and a calmer desktop-first layout.
+      </p>
+
+      <div class="landing-actions">
+        <button id="landing-google-btn" class="landing-primary-btn" type="button">Continue with Google</button>
+        <button id="landing-scroll-btn" class="landing-secondary-btn" type="button">Explore features</button>
+      </div>
+
+      <span class="landing-sub-tagline">PRODUCTIVE MINDS BUILD WITH TASKFLOW</span>
+    </div>
+
+    <!-- Centered Preview Window Mockup -->
+    <div class="landing-preview">
+      <div class="preview-window">
+        <div class="preview-topbar">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="preview-card preview-card-main">
+          <div class="preview-chip">Today's Focus</div>
+          <h2>Redesign workspace UI</h2>
+          <p>Implement premium glassmorphism, responsive floating panels, and smooth micro-animations.</p>
+        </div>
+        <div class="preview-grid">
+          <div class="preview-card preview-card-accent">👋 Swipe to Complete</div>
+          <div class="preview-card preview-card-accent">💻 Desktop Sidebar</div>
+          <div class="preview-card preview-card-accent">📅 Scheduled Dots</div>
+          <div class="preview-card preview-card-accent">🎙️ Voice Quick-Add</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Offline Banner -->
+  <div id="offline-banner" class="offline-banner hidden">
+    <span>⚠️ You are offline. Tasks will save locally and sync when connection returns.</span>
+    <button id="close-offline-banner" class="banner-close-btn">✕</button>
+  </div>
+
+  <div id="app-start" class="app-layout">
+    
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="header-left">
+        <h1 class="logo">Task<em>Flow</em></h1>
+        <span id="overdue-badge" class="badge badge-overdue hidden">0 Overdue</span>
+      </div>
+
+      <div class="header-right">
+        <!-- View Toggle Buttons -->
+        <div class="toggle-group">
+          <button id="toggle-view-list" class="toggle-btn active" title="List View">
+            <span class="icon">≡</span>
+          </button>
+          <button id="toggle-view-box" class="toggle-btn" title="Calendar Box View">
+            <span class="icon">🎨</span>
+          </button>
+        </div>
+
+        <!-- TTS Configuration Toggle -->
+        <button id="open-tts-settings" class="icon-btn" title="TTS Voice Settings">
+          <span class="icon">🔊</span>
+        </button>
+
+        <!-- Light/Dark Mode Switcher -->
+        <button id="toggle-theme" class="icon-btn" title="Toggle Theme">
+          <span class="icon">🌓</span>
+        </button>
+
+        <!-- Auth Indicator / Avatar -->
+        <div class="auth-wrapper">
+          <button id="auth-avatar-btn" class="avatar-btn" title="User Profile">
+            <span id="auth-initials">G</span>
+          </button>
+          <div id="auth-dropdown" class="auth-dropdown hidden">
+            <p id="auth-user-name">Guest User</p>
+            <p id="auth-user-email" class="subtext">Anonymous Session</p>
+            <hr>
+            <button id="btn-login-google" class="auth-action-btn">Sign in with Google</button>
+            <button id="btn-signout" class="auth-action-btn hidden">Sign Out</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN BODY SECTION -->
+    <div class="app-container">
+      
+      <!-- FILTERS PANEL / SIDEBAR -->
+      <aside class="filters-sidebar">
+        <!-- Search -->
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="search-input" placeholder="Search tasks..." autocomplete="off">
+          <button id="clear-search" class="clear-search-btn hidden">✕</button>
+        </div>
+
+        <!-- Filter Navigation -->
+        <nav class="filter-nav">
+          <button class="filter-item active" data-filter="all">
+            <span class="filter-indicator"></span>
+            <span class="filter-label">All Tasks</span>
+            <span class="filter-count" id="count-all">0</span>
+          </button>
+          <button class="filter-item" data-filter="today">
+            <span class="filter-indicator"></span>
+            <span class="filter-label">Today</span>
+            <span class="filter-count" id="count-today">0</span>
+          </button>
+          <button class="filter-item" data-filter="upcoming">
+            <span class="filter-indicator"></span>
+            <span class="filter-label">Upcoming</span>
+            <span class="filter-count" id="count-upcoming">0</span>
+          </button>
+          <button class="filter-item" data-filter="starred">
+            <span class="filter-indicator"></span>
+            <span class="filter-label">Starred</span>
+            <span class="filter-count" id="count-starred">0</span>
+          </button>
+        </nav>
+
+        <!-- Priority Filters -->
+        <div class="filter-group-header">Priority</div>
+        <nav class="filter-nav">
+          <button class="filter-item" data-filter-type="priority" data-filter-val="high">
+            <span class="dot-indicator priority-high"></span>
+            <span class="filter-label">High Priority</span>
+            <span class="filter-count" id="count-high">0</span>
+          </button>
+          <button class="filter-item" data-filter-type="priority" data-filter-val="medium">
+            <span class="dot-indicator priority-medium"></span>
+            <span class="filter-label">Medium Priority</span>
+            <span class="filter-count" id="count-medium">0</span>
+          </button>
+          <button class="filter-item" data-filter-type="priority" data-filter-val="low">
+            <span class="dot-indicator priority-low"></span>
+            <span class="filter-label">Low Priority</span>
+            <span class="filter-count" id="count-low">0</span>
+          </button>
+        </nav>
+
+        <!-- Tag Filters -->
+        <div class="filter-group-header">Tags</div>
+        <div id="tags-filter-list" class="tags-filter-list">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <!-- Bulk Select Controls -->
+        <div id="bulk-controls" class="bulk-controls hidden">
+          <span id="bulk-select-count">0 Selected</span>
+          <div class="bulk-actions">
+            <button id="btn-bulk-complete" class="bulk-action-btn complete">Mark Done</button>
+            <button id="btn-bulk-delete" class="bulk-action-btn delete">Delete</button>
+            <button id="btn-bulk-cancel" class="bulk-action-btn cancel">Cancel</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CONTENT STAGE -->
+      <main class="content-stage">
+        
+        <!-- EMPTY STATE -->
+        <div id="empty-state" class="empty-state hidden">
+          <div class="empty-illustration">📭</div>
+          <p class="empty-message">Nothing here yet — add your first task below</p>
+        </div>
+
+        <!-- VIEW 1: MINIMAL LIST VIEW (Defaults dark/clean) -->
+        <section id="view-list" class="task-view list-view-mode">
+          <div id="list-items-container" class="task-items-list">
+            <!-- Populated dynamically (Active tasks) -->
+          </div>
+          
+          <!-- Collapsible Completed Tasks Section -->
+          <div id="completed-section" class="completed-section hidden">
+            <button id="toggle-completed-btn" class="completed-header">
+              <span class="completed-arrow">▼</span> Completed (<span id="completed-count">0</span>)
+            </button>
+            <div id="completed-items-container" class="task-items-list completed-items-list">
+              <!-- Populated dynamically (Completed tasks) -->
+            </div>
+          </div>
+
+          <!-- Inline Quick Add Input Row at bottom of list -->
+          <div class="quick-add-container">
+            <span class="quick-add-plus">+</span>
+            <input type="text" id="quick-add-input" placeholder="Add a task" autocomplete="off">
+            <button id="quick-add-mic" class="quick-add-mic-btn" title="Speak to add task">🎙️</button>
+          </div>
+        </section>
+
+        <!-- VIEW 2: COLOURFUL BOX GRID + CALENDAR (Defaults light/pastel) -->
+        <section id="view-box" class="task-view box-view-mode hidden">
+          <div class="box-view-container">
+            <div id="box-grid-container" class="box-grid">
+              <!-- Populated dynamically -->
+            </div>
+            
+            <!-- MINI CALENDAR WIDGET -->
+            <div id="calendar-widget" class="mini-calendar-card">
+              <div class="calendar-header">
+                <button id="cal-prev-month" class="cal-nav-btn">◀</button>
+                <h3 id="cal-month-title">May 2026</h3>
+                <button id="cal-next-month" class="cal-nav-btn">▶</button>
+              </div>
+              <div class="calendar-days-header">
+                <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+              </div>
+              <div id="calendar-days-grid" class="calendar-days-grid">
+                <!-- Days populated dynamically -->
+              </div>
+              <div class="calendar-footer">
+                <button id="cal-today-btn" class="cal-today-btn">Jump to Today</button>
+                <div class="calendar-legend">
+                  <span class="legend-dot"></span> Tasks scheduled
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+    </div>
+
+  </div>
+
+  <!-- FLOATING ACTION BUTTONS -->
+  <div class="fab-container">
+    <!-- Read All / TTS Player FAB -->
+    <div id="tts-player-panel" class="tts-player-panel collapsed">
+      <div class="player-controls">
+        <button id="btn-tts-prev" class="player-btn" title="Previous task">⏮</button>
+        <button id="btn-tts-play-pause" class="player-btn main-play" title="Read Active Tasks">📢</button>
+        <button id="btn-tts-next" class="player-btn" title="Next task">⏭</button>
+        <button id="btn-tts-stop" class="player-btn" title="Stop Player">⏹</button>
+      </div>
+      <div class="player-info hidden">
+        <div class="player-text">Reading...</div>
+        <div class="player-progress-bar"><div id="tts-progress-fill" class="progress-fill"></div></div>
+        <span id="player-progress-text">0/0</span>
+      </div>
+    </div>
+    
+    <!-- Add Task FAB -->
+    <button id="add-task-fab" class="fab main-fab" title="Add Task">
+      <span class="fab-icon">+</span>
+    </button>
+  </div>
+
+  <!-- ADD TASK MODAL / BOTTOM SHEET -->
+  <div id="task-modal" class="modal-overlay hidden">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="modal-title">New Task</h3>
+        <button id="close-modal-btn" class="close-modal-btn">✕</button>
+      </div>
+      <form id="task-form" class="task-form">
+        <input type="hidden" id="task-id-field">
+        
+        <div class="form-row">
+          <input type="text" id="task-title-input" class="task-input-title" placeholder="What needs to be done?" required autofocus autocomplete="off">
+        </div>
+
+        <div class="form-row grid-row">
+          <!-- Due Date -->
+          <div class="form-field">
+            <label for="task-date-input">Due Date</label>
+            <input type="date" id="task-date-input" class="form-control">
+          </div>
+          <!-- Due Time -->
+          <div class="form-field">
+            <label for="task-time-input">Due Time</label>
+            <input type="time" id="task-time-input" class="form-control">
+          </div>
+        </div>
+
+        <div class="form-row reminder-row">
+          <input type="checkbox" id="task-reminder-checkbox" class="custom-checkbox-input">
+          <label for="task-reminder-checkbox" class="checkbox-label">
+            <span class="custom-checkbox"></span>
+            Enable Reminder (Push Notification) 🔔
+          </label>
+        </div>
+
+        <div class="form-row grid-row">
+          <!-- Priority -->
+          <div class="form-field">
+            <label for="task-priority-select">Priority</label>
+            <select id="task-priority-select" class="form-control">
+              <option value="low">Low Priority</option>
+              <option value="medium" selected>Medium Priority</option>
+              <option value="high">High Priority</option>
+            </select>
+          </div>
+          <!-- Tag -->
+          <div class="form-field">
+            <label for="task-tag-input">Tag</label>
+            <input type="text" id="task-tag-input" class="form-control" placeholder="e.g. personal, work" list="suggested-tags">
+            <datalist id="suggested-tags"></datalist>
+          </div>
+        </div>
+
+        <div class="form-row grid-row">
+          <!-- Emoji -->
+          <div class="form-field">
+            <label for="task-emoji-input">Emoji Icon</label>
+            <input type="text" id="task-emoji-input" class="form-control text-center" placeholder="📋" maxlength="2">
+          </div>
+          <!-- Card Color -->
+          <div class="form-field">
+            <label>Card Theme Color</label>
+            <div class="color-picker-group">
+              <input type="color" id="task-color-input" value="#ff6b6b" class="hidden-picker">
+              <div class="swatches-container">
+                <button type="button" class="swatch-btn active" data-color="#ff6b6b" style="background:#ff6b6b;"></button>
+                <button type="button" class="swatch-btn" data-color="#4ecdc4" style="background:#4ecdc4;"></button>
+                <button type="button" class="swatch-btn" data-color="#ffe66d" style="background:#ffe66d;"></button>
+                <button type="button" class="swatch-btn" data-color="#a29bfe" style="background:#a29bfe;"></button>
+                <button type="button" class="swatch-btn" data-color="#55efc4" style="background:#55efc4;"></button>
+                <button type="button" class="swatch-btn" data-color="#fd9644" style="background:#fd9644;"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" id="btn-delete-task" class="btn btn-danger hidden">Delete Task</button>
+          <button type="submit" id="btn-save-task" class="btn btn-primary">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TASK DETAILS PANEL (Desktop right sidebar) -->
+  <aside id="task-details-panel" class="task-details-panel hidden">
+    <div class="details-header">
+      <div class="details-title-row">
+        <h3 id="details-title">Task Details</h3>
+        <button id="close-details-btn" class="close-details-btn">✕</button>
+      </div>
+      <div id="details-subtitle" class="details-subtitle">Details</div>
+    </div>
+
+    <div class="details-body">
+      <div class="details-meta">
+        <div class="details-media-group">
+          <input type="text" id="details-emoji-input" class="details-emoji-input" placeholder="📋" maxlength="2" title="Task Emoji">
+          <input type="color" id="details-color-input" class="details-color-input" title="Card Color">
+        </div>
+        <div class="details-main">
+          <input type="text" id="details-name-input" class="details-name-input" placeholder="Task title">
+          <input type="text" id="details-tags-input" class="details-tags-input" placeholder="Add tag...">
+        </div>
+      </div>
+
+      <div class="details-section">
+        <label for="details-due-date">Due Date</label>
+        <input type="date" id="details-due-date" class="details-input-field">
+      </div>
+
+      <div class="details-section">
+        <label for="details-due-time">Due Time</label>
+        <input type="time" id="details-due-time" class="details-input-field">
+      </div>
+
+      <div class="details-section">
+        <label for="details-reminder-select">Reminder</label>
+        <select id="details-reminder-select" class="details-input-field">
+          <option value="no">No</option>
+          <option value="yes">Yes</option>
+        </select>
+      </div>
+
+      <div class="details-section">
+        <label for="details-priority-select">Priority</label>
+        <select id="details-priority-select" class="details-input-field">
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+        </select>
+      </div>
+
+      <div class="details-actions">
+        <button id="details-complete-btn" class="btn btn-primary">Toggle Complete</button>
+        <button id="details-edit-btn" class="btn btn-secondary">Edit</button>
+        <button id="details-delete-btn" class="btn btn-danger">Delete</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- TTS SETTINGS DRAWER -->
+  <div id="tts-settings-drawer" class="drawer-overlay hidden">
+    <div class="drawer">
+      <div class="drawer-header">
+        <h3>Text-to-Speech Settings</h3>
+        <button id="close-tts-settings" class="close-drawer-btn">✕</button>
+      </div>
+      <div class="drawer-body">
+        <div class="setting-item">
+          <label for="tts-voice-select">Speech Voice</label>
+          <select id="tts-voice-select" class="form-control">
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+        
+        <div class="setting-item">
+          <div class="slider-label">
+            <span>Speech Speed (Rate)</span>
+            <span id="rate-value">1.0x</span>
+          </div>
+          <input type="range" id="tts-rate-slider" min="0.5" max="2.0" step="0.1" value="1.0" class="slider-control">
+        </div>
+
+        <div class="setting-item">
+          <div class="slider-label">
+            <span>Speech Pitch</span>
+            <span id="pitch-value">1.0</span>
+          </div>
+          <input type="range" id="tts-pitch-slider" min="0.5" max="2.0" step="0.1" value="1.0" class="slider-control">
+        </div>
+
+        <button id="btn-test-speech" class="btn btn-secondary w-full" style="margin-top:16px;">Test Voice 🔊</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- SCRIPTS -->
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

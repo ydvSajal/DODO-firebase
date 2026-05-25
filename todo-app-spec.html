@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TaskFlow PWA — Product Spec & Design System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      /* ── Brand Palette ── */
+      --ink:        #0d0d0d;
+      --paper:      #f5f2eb;
+      --accent-1:   #e84b3a;   /* tomato red  */
+      --accent-2:   #3a7bd5;   /* cobalt blue */
+      --accent-3:   #f5a623;   /* amber        */
+      --accent-4:   #27ae60;   /* emerald      */
+      --accent-5:   #9b59b6;   /* violet       */
+      --surface:    #ffffff;
+      --border:     #e0dbd0;
+      --muted:      #888070;
+
+      /* ── Screen colours (View 2 — Calendar/Box view) ── */
+      --box-red:    #ff6b6b;
+      --box-blue:   #4ecdc4;
+      --box-yellow: #ffe66d;
+      --box-purple: #a29bfe;
+      --box-green:  #55efc4;
+      --box-orange: #fd9644;
+
+      /* ── Typography ── */
+      --font-display: 'Syne', sans-serif;
+      --font-body:    'DM Mono', monospace;
+      --font-serif:   'Instrument Serif', serif;
+
+      /* ── Spacing scale ── */
+      --s1: 0.25rem;  --s2: 0.5rem;  --s3: 0.75rem;
+      --s4: 1rem;     --s6: 1.5rem;  --s8: 2rem;
+      --s12: 3rem;    --s16: 4rem;   --s24: 6rem;
+
+      /* ── Radii ── */
+      --r-sm: 6px;  --r-md: 12px;  --r-lg: 20px;  --r-pill: 999px;
+
+      /* ── Shadow ── */
+      --shadow-card: 0 2px 12px rgba(0,0,0,.08), 0 1px 3px rgba(0,0,0,.06);
+      --shadow-float: 0 8px 32px rgba(0,0,0,.14);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    /* ─────────── LAYOUT ─────────── */
+    .page { max-width: 900px; margin: 0 auto; padding: var(--s8) var(--s6); }
+
+    /* ─────────── HERO ─────────── */
+    .hero {
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: var(--s8);
+      margin-bottom: var(--s12);
+    }
+    .hero-tag {
+      font-family: var(--font-body);
+      font-size: 11px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: var(--s4);
+    }
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 6vw, 4.5rem);
+      font-weight: 800;
+      line-height: 1.05;
+      margin-bottom: var(--s4);
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: var(--accent-1);
+    }
+    .hero-sub {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.2rem;
+      color: var(--muted);
+      max-width: 560px;
+    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s6); }
+    .pill {
+      background: var(--ink);
+      color: var(--paper);
+      font-size: 11px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      padding: var(--s1) var(--s3);
+      border-radius: var(--r-pill);
+    }
+    .pill.accent { background: var(--accent-1); }
+    .pill.blue   { background: var(--accent-2); }
+    .pill.amber  { background: var(--accent-3); color: var(--ink); }
+    .pill.green  { background: var(--accent-4); }
+
+    /* ─────────── SECTIONS ─────────── */
+    section { margin-bottom: var(--s12); }
+    .section-label {
+      font-size: 10px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: var(--s4);
+      display: flex;
+      align-items: center;
+      gap: var(--s3);
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    h2 {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.5rem;
+      margin-bottom: var(--s4);
+    }
+    h3 {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 1.1rem;
+      margin-bottom: var(--s2);
+    }
+    p { color: #3a3630; margin-bottom: var(--s4); }
+    p:last-child { margin-bottom: 0; }
+
+    /* ─────────── CARDS ─────────── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: var(--s6);
+      box-shadow: var(--shadow-card);
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: var(--s4);
+    }
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: var(--s4) var(--s6);
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+    }
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 4px; height: 100%;
+      background: var(--accent-1);
+    }
+    .feature-card.blue::before   { background: var(--accent-2); }
+    .feature-card.amber::before  { background: var(--accent-3); }
+    .feature-card.green::before  { background: var(--accent-4); }
+    .feature-card.violet::before { background: var(--accent-5); }
+    .feature-icon { font-size: 1.6rem; margin-bottom: var(--s2); }
+
+    /* ─────────── SCREEN PREVIEWS ─────────── */
+    .screens-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--s6);
+    }
+    @media(max-width: 640px) { .screens-grid { grid-template-columns: 1fr; } }
+
+    .screen-preview {
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-float);
+    }
+    .screen-header {
+      background: var(--ink);
+      color: var(--paper);
+      padding: var(--s3) var(--s4);
+      font-size: 11px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: var(--s2);
+    }
+    .screen-header .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .screen-body { background: #1a1a1a; padding: var(--s4); min-height: 260px; }
+
+    /* View 1 – List */
+    .mock-list-item {
+      display: flex;
+      align-items: center;
+      gap: var(--s3);
+      padding: var(--s3) var(--s4);
+      background: #242424;
+      border-radius: var(--r-sm);
+      margin-bottom: var(--s2);
+      font-family: var(--font-body);
+      font-size: 12px;
+      color: #d0cfc8;
+    }
+    .mock-circle {
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      border: 1.5px solid #666;
+      flex-shrink: 0;
+    }
+    .mock-circle.done { background: var(--accent-4); border-color: var(--accent-4); }
+    .mock-badge {
+      margin-left: auto;
+      font-size: 9px;
+      padding: 1px 6px;
+      border-radius: var(--r-pill);
+      background: #333;
+      color: #aaa;
+    }
+
+    /* View 2 – Colourful boxes */
+    .mock-box-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .mock-box {
+      border-radius: 8px;
+      padding: var(--s3);
+      font-size: 11px;
+      font-family: var(--font-body);
+      color: #111;
+      min-height: 60px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .mock-box .mb-title { font-weight: 500; font-size: 11px; }
+    .mock-box .mb-time  { font-size: 9px; opacity: .7; margin-top: auto; }
+    .mock-mini-cal {
+      background: #242424;
+      border-radius: 8px;
+      padding: var(--s3);
+      margin-top: 6px;
+    }
+    .mini-cal-head { font-size: 10px; color: #aaa; margin-bottom: 4px; }
+    .mini-cal-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+      font-size: 9px;
+      color: #888;
+      text-align: center;
+    }
+    .mini-cal-days span.today {
+      background: var(--accent-1);
+      color: #fff;
+      border-radius: 50%;
+      width: 18px; height: 18px;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto;
+    }
+    .mini-cal-days span.has-task { color: var(--accent-3); font-weight: 600; }
+
+    /* ─────────── TECH STACK ─────────── */
+    .stack-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--s3);
+    }
+    .stack-chip {
+      border: 1.5px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: var(--s2) var(--s4);
+      font-size: 12px;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      gap: var(--s2);
+    }
+    .stack-chip span { font-size: 1rem; }
+
+    /* ─────────── COLOR SWATCH ─────────── */
+    .swatch-row { display: flex; flex-wrap: wrap; gap: var(--s3); }
+    .swatch {
+      width: 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--s1);
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .swatch-color {
+      width: 48px; height: 48px;
+      border-radius: var(--r-md);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+    }
+
+    /* ─────────── FIREBASE SCHEMA ─────────── */
+    .code-block {
+      background: #111;
+      color: #a8ff78;
+      font-family: var(--font-body);
+      font-size: 12px;
+      line-height: 1.7;
+      padding: var(--s6);
+      border-radius: var(--r-md);
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .code-block .key   { color: #82aaff; }
+    .code-block .val   { color: #f78c6c; }
+    .code-block .str   { color: #c3e88d; }
+    .code-block .cmt   { color: #546e7a; }
+
+    /* ─────────── UX FLOW ─────────── */
+    .flow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0;
+      align-items: center;
+    }
+    .flow-step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: var(--s3) var(--s4);
+      font-size: 12px;
+      text-align: center;
+      flex: 1;
+      min-width: 100px;
+    }
+    .flow-arrow {
+      font-size: 1.2rem;
+      color: var(--muted);
+      padding: 0 var(--s2);
+      flex-shrink: 0;
+    }
+
+    /* ─────────── REMINDER / NOTIF ─────────── */
+    .notif-demo {
+      background: #1c1c1e;
+      border-radius: var(--r-md);
+      padding: var(--s4);
+      display: flex;
+      align-items: center;
+      gap: var(--s3);
+      max-width: 360px;
+      box-shadow: var(--shadow-float);
+    }
+    .notif-icon {
+      width: 36px; height: 36px;
+      background: var(--accent-1);
+      border-radius: var(--r-sm);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .notif-text { font-family: var(--font-body); font-size: 12px; color: #e5e5e5; }
+    .notif-text strong { display: block; font-size: 13px; color: #fff; }
+    .notif-time { margin-left: auto; font-size: 11px; color: #888; }
+
+    /* ─────────── DIVIDER ─────────── */
+    hr { border: none; border-top: 1px solid var(--border); margin: var(--s8) 0; }
+
+    /* ─────────── FOOTER ─────────── */
+    footer {
+      border-top: 2px solid var(--ink);
+      padding-top: var(--s6);
+      margin-top: var(--s12);
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--s2);
+    }
+    footer strong { font-family: var(--font-display); color: var(--ink); }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ═══════════════════ HERO ═══════════════════ -->
+  <header class="hero">
+    <p class="hero-tag">Product Specification · v1.0 · May 2026</p>
+    <h1><em>TaskFlow</em><br>PWA Design Brief</h1>
+    <p class="hero-sub">A modern, voice-enabled, Firebase-backed progressive web app with two distinct views — minimal list &amp; colourful calendar — plus reminders, TTS, and offline support.</p>
+    <div class="pill-row">
+      <span class="pill accent">PWA</span>
+      <span class="pill blue">Firebase</span>
+      <span class="pill amber">Text-to-Speech</span>
+      <span class="pill green">Reminders</span>
+      <span class="pill">Offline</span>
+      <span class="pill">2 Views</span>
+      <span class="pill">Calendar</span>
+    </div>
+  </header>
+
+
+  <!-- ═══════════════════ 1. OVERVIEW ═══════════════════ -->
+  <section>
+    <p class="section-label">01 — Overview</p>
+    <h2>What we're building</h2>
+    <p>TaskFlow is a single-codebase Progressive Web App (HTML + Vanilla JS or a lightweight framework such as Preact) that gives users a <strong>fast, beautiful</strong> to-do experience — installable on any device, working offline, synced via Firestore in real time.</p>
+    <p>The app has <strong>two primary views</strong> the user can toggle between:</p>
+    <div class="card-grid" style="margin-top:var(--s4)">
+      <div class="feature-card">
+        <div class="feature-icon">≡</div>
+        <h3>View 1 · Minimal List</h3>
+        <p style="font-size:13px">Dark-mode, clean rows — exactly like the screenshot you shared. Checkbox + task label + optional badge/reminder chip. Fast keyboard-first entry.</p>
+      </div>
+      <div class="feature-card blue">
+        <div class="feature-icon">🎨</div>
+        <h3>View 2 · Colourful Boxes + Calendar</h3>
+        <p style="font-size:13px">Tasks rendered as vibrant coloured cards in a grid; a mini calendar below highlights days with tasks. Tapping a date filters to that day.</p>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════ 2. SCREEN PREVIEWS ═══════════════════ -->
+  <section>
+    <p class="section-label">02 — Screen Previews (wireframe quality)</p>
+    <h2>The two views</h2>
+    <div class="screens-grid">
+
+      <!-- View 1 -->
+      <div class="screen-preview">
+        <div class="screen-header">
+          <span class="dot" style="background:#ff5f57"></span>
+          <span class="dot" style="background:#febc2e"></span>
+          <span class="dot" style="background:#28c840"></span>
+          &nbsp; View 1 — List
+        </div>
+        <div class="screen-body">
+          <div class="mock-list-item"><div class="mock-circle"></div>Domain on Hostinger<span class="mock-badge">Today</span></div>
+          <div class="mock-list-item"><div class="mock-circle"></div>Pre-register site<span class="mock-badge">Reminder</span></div>
+          <div class="mock-list-item"><div class="mock-circle"></div>Make new resume</div>
+          <div class="mock-list-item"><div class="mock-circle"></div>LinkedIn for startup</div>
+          <div class="mock-list-item"><div class="mock-circle"></div>Register new company<span class="mock-badge">Fri</span></div>
+          <div class="mock-list-item"><div class="mock-circle"></div>Make driving licence</div>
+          <div class="mock-list-item"><div class="mock-circle done"></div><span style="opacity:.4;text-decoration:line-through">Search domain found</span></div>
+        </div>
+      </div>
+
+      <!-- View 2 -->
+      <div class="screen-preview">
+        <div class="screen-header">
+          <span class="dot" style="background:#ff5f57"></span>
+          <span class="dot" style="background:#febc2e"></span>
+          <span class="dot" style="background:#28c840"></span>
+          &nbsp; View 2 — Boxes + Calendar
+        </div>
+        <div class="screen-body">
+          <div class="mock-box-grid">
+            <div class="mock-box" style="background:var(--box-red)"><span class="mb-title">Domain Hostinger</span><span class="mb-time">🔔 9:00 AM</span></div>
+            <div class="mock-box" style="background:var(--box-blue)"><span class="mb-title">Pre-register site</span><span class="mb-time">⏰ 11:30</span></div>
+            <div class="mock-box" style="background:var(--box-yellow)"><span class="mb-title">New Resume</span><span class="mb-time">No time set</span></div>
+            <div class="mock-box" style="background:var(--box-purple)"><span class="mb-title">LinkedIn startup</span><span class="mb-time">🔔 3:00 PM</span></div>
+          </div>
+          <div class="mock-mini-cal">
+            <div class="mini-cal-head">May 2026</div>
+            <div class="mini-cal-days">
+              <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+              <span></span><span></span><span></span><span></span><span class="has-task">2</span><span>3</span><span>4</span>
+              <span>5</span><span>6</span><span>7</span><span>8</span><span class="has-task">9</span><span>10</span><span>11</span>
+              <span>12</span><span>13</span><span class="has-task">14</span><span>15</span><span>16</span><span>17</span><span>18</span>
+              <span class="has-task">19</span><span>20</span><span>21</span><span>22</span><span>23</span><span class="today">24</span><span>25</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════ 3. FEATURES ═══════════════════ -->
+  <section>
+    <p class="section-label">03 — Feature List</p>
+    <h2>Everything the app does</h2>
+    <div class="card-grid">
+
+      <div class="feature-card">
+        <div class="feature-icon">✅</div>
+        <h3>Core CRUD</h3>
+        <p style="font-size:13px">Add, edit, complete, delete tasks. Swipe-to-complete on mobile. Undo delete (5 s toast). Bulk select + delete.</p>
+      </div>
+
+      <div class="feature-card blue">
+        <div class="feature-icon">🔊</div>
+        <h3>Text-to-Speech</h3>
+        <p style="font-size:13px">Tap the speaker icon on any task → browser Web Speech API reads it aloud. "Read all tasks" button reads the full list sequentially. Adjustable speed &amp; voice.</p>
+      </div>
+
+      <div class="feature-card amber">
+        <div class="feature-icon">⏰</div>
+        <h3>Reminders &amp; Time</h3>
+        <p style="font-size:13px">Attach a date + time to any task. Web Notifications API fires a push at the set time. Badge count on the app icon shows overdue tasks. Snooze 10 / 30 min options.</p>
+      </div>
+
+      <div class="feature-card green">
+        <div class="feature-icon">📅</div>
+        <h3>Calendar View</h3>
+        <p style="font-size:13px">Monthly mini-calendar. Dots below dates indicate pending tasks. Tap a day to filter the box grid. "Today" jumps instantly to the current date.</p>
+      </div>
+
+      <div class="feature-card violet">
+        <div class="feature-icon">🏷️</div>
+        <h3>Tags &amp; Priority</h3>
+        <p style="font-size:13px">Each task can have a colour tag (auto-maps to box colour in View 2), a priority level (low/medium/high), and a custom emoji icon.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">🔍</div>
+        <h3>Search &amp; Filter</h3>
+        <p style="font-size:13px">Full-text search across task titles. Filter by: All / Today / Upcoming / Priority / Tag. Persistent filter state across sessions.</p>
+      </div>
+
+      <div class="feature-card blue">
+        <div class="feature-icon">⭐</div>
+        <h3>Starred / Pinned</h3>
+        <p style="font-size:13px">Star icon on each row (as seen in the screenshot). Starred tasks float to the top of the list. Separate "Starred" filter tab.</p>
+      </div>
+
+      <div class="feature-card amber">
+        <div class="feature-icon">📴</div>
+        <h3>Offline First</h3>
+        <p style="font-size:13px">Service Worker caches shell + assets. Firestore offline persistence syncs writes when connection returns. Clear "Offline" indicator in header.</p>
+      </div>
+
+      <div class="feature-card green">
+        <div class="feature-icon">📲</div>
+        <h3>PWA Install</h3>
+        <p style="font-size:13px">manifest.json with icons (192×192, 512×512). "Add to Home Screen" prompt after 3rd visit. Splash screen and standalone display mode.</p>
+      </div>
+
+      <div class="feature-card violet">
+        <div class="feature-icon">🌙</div>
+        <h3>Dark / Light Mode</h3>
+        <p style="font-size:13px">Respects system preference (prefers-color-scheme). Manual toggle in settings. View 1 defaults dark; View 2 defaults light with vibrant colours.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">🔄</div>
+        <h3>Drag &amp; Drop Sort</h3>
+        <p style="font-size:13px">Reorder tasks in both views via drag handle. Order persisted to Firestore in a sortIndex field. Touch-friendly on mobile.</p>
+      </div>
+
+      <div class="feature-card blue">
+        <div class="feature-icon">👤</div>
+        <h3>Auth (optional)</h3>
+        <p style="font-size:13px">Firebase Auth with Google Sign-In. Anonymous mode for quick no-login use. Tasks scoped to uid in Firestore. Simple profile menu.</p>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════ 4. FIREBASE SCHEMA ═══════════════════ -->
+  <section>
+    <p class="section-label">04 — Firebase / Firestore Schema</p>
+    <h2>Data structure</h2>
+    <div class="card">
+      <div class="code-block"><span class="cmt">// Firestore collection path:  users/{uid}/tasks/{taskId}</span>
+
+{
+  <span class="key">"id"</span>:          <span class="str">"auto-generated doc id"</span>,
+  <span class="key">"title"</span>:       <span class="str">"Domain on Hostinger"</span>,
+  <span class="key">"completed"</span>:    <span class="val">false</span>,
+  <span class="key">"starred"</span>:      <span class="val">false</span>,
+  <span class="key">"priority"</span>:     <span class="str">"medium"</span>,        <span class="cmt">// "low" | "medium" | "high"</span>
+  <span class="key">"tag"</span>:          <span class="str">"startup"</span>,        <span class="cmt">// free text label</span>
+  <span class="key">"color"</span>:        <span class="str">"#ff6b6b"</span>,        <span class="cmt">// hex — drives box colour in View 2</span>
+  <span class="key">"emoji"</span>:        <span class="str">"🌐"</span>,
+  <span class="key">"dueDate"</span>:      <span class="str">"2026-05-25"</span>,     <span class="cmt">// ISO date string</span>
+  <span class="key">"dueTime"</span>:      <span class="str">"09:00"</span>,          <span class="cmt">// 24h time string</span>
+  <span class="key">"reminderSet"</span>:  <span class="val">true</span>,
+  <span class="key">"sortIndex"</span>:    <span class="val">0</span>,               <span class="cmt">// for manual drag-order</span>
+  <span class="key">"createdAt"</span>:    <span class="str">"Firestore Timestamp"</span>,
+  <span class="key">"updatedAt"</span>:    <span class="str">"Firestore Timestamp"</span>
+}
+
+<span class="cmt">// Firestore rules: only authenticated uid can read/write own tasks
+// Anonymous users get a random uid — same rules apply</span>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════ 5. TTS SPEC ═══════════════════ -->
+  <section>
+    <p class="section-label">05 — Text-to-Speech Specification</p>
+    <h2>How TTS works</h2>
+    <div class="card-grid">
+      <div class="card">
+        <h3>🔊 Per-task read</h3>
+        <p style="font-size:13px">Speaker icon (🔊) on each task row. On tap: <code>speechSynthesis.speak(new SpeechSynthesisUtterance(task.title))</code>. Icon pulses while speaking. Tap again to cancel.</p>
+      </div>
+      <div class="card">
+        <h3>📢 Read all</h3>
+        <p style="font-size:13px">Floating FAB "Read All" button. Reads active (non-completed) tasks one by one. Progress bar shows current task index. Long-press FAB to read completed list too.</p>
+      </div>
+      <div class="card">
+        <h3>⚙️ TTS Settings</h3>
+        <p style="font-size:13px">Settings panel: choose voice from <code>getVoices()</code>, set rate (0.5 – 2×), set pitch. Persist choices to <code>localStorage</code>.</p>
+      </div>
+      <div class="card">
+        <h3>🔔 Reminder readout</h3>
+        <p style="font-size:13px">When a reminder fires, the notification includes a "Read task" action button. Tapping it opens the app and auto-plays TTS for that task.</p>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════ 6. REMINDER / NOTIFICATION SPEC ═══════════════════ -->
+  <section>
+    <p class="section-label">06 — Reminders &amp; Notifications</p>
+    <h2>Notification flow</h2>
+    <div class="flow" style="margin-bottom:var(--s6)">
+      <div class="flow-step">User sets due time on task</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">Service Worker registers a <code>setTimeout</code> / <code>setInterval</code> check</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">At due time: <code>Notification API</code> fires</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">User taps → opens app to that task</div>
+    </div>
+
+    <!-- Notification mockup -->
+    <div class="notif-demo">
+      <div class="notif-icon">📋</div>
+      <div class="notif-text">
+        <strong>TaskFlow Reminder</strong>
+        Domain on Hostinger is due now
+      </div>
+      <div class="notif-time">9:00 AM</div>
+    </div>
+    <br>
+    <div class="card" style="margin-top:var(--s4)">
+      <h3>Implementation notes</h3>
+      <p style="font-size:13px">• Request <code>Notification.requestPermission()</code> on first task-with-reminder save.<br>
+      • Use <strong>Firebase Cloud Messaging (FCM)</strong> for true push (even when app is closed) — optional enhancement after v1.<br>
+      • v1 fallback: Service Worker <code>setInterval</code> every minute checks Firestore for tasks whose <code>dueDate + dueTime ≤ now</code> and <code>reminderSet === true</code>.<br>
+      • Snooze action: updates <code>dueTime</code> field +10 or +30 minutes in Firestore.</p>
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════ 7. DESIGN LANGUAGE ═══════════════════ -->
+  <section>
+    <p class="section-label">07 — Design Language</p>
+    <h2>Visual system</h2>
+
+    <h3 style="margin-bottom:var(--s3)">Typography</h3>
+    <div class="card" style="margin-bottom:var(--s6)">
+      <p style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;line-height:1.1;margin-bottom:var(--s2)">Syne — Display &amp; Headings</p>
+      <p style="font-family:'DM Mono',monospace;font-size:14px;margin-bottom:var(--s2)">DM Mono — UI labels, task text, code</p>
+      <p style="font-family:'Instrument Serif',serif;font-style:italic;font-size:1.2rem">Instrument Serif — Taglines &amp; empty-state copy</p>
+    </div>
+
+    <h3 style="margin-bottom:var(--s3)">Colour palette</h3>
+    <div class="swatch-row" style="margin-bottom:var(--s6)">
+      <div class="swatch"><div class="swatch-color" style="background:#0d0d0d"></div>Ink</div>
+      <div class="swatch"><div class="swatch-color" style="background:#f5f2eb"></div>Paper</div>
+      <div class="swatch"><div class="swatch-color" style="background:#e84b3a"></div>Red</div>
+      <div class="swatch"><div class="swatch-color" style="background:#3a7bd5"></div>Blue</div>
+      <div class="swatch"><div class="swatch-color" style="background:#f5a623"></div>Amber</div>
+      <div class="swatch"><div class="swatch-color" style="background:#27ae60"></div>Green</div>
+      <div class="swatch"><div class="swatch-color" style="background:#9b59b6"></div>Violet</div>
+      <div class="swatch"><div class="swatch-color" style="background:#ff6b6b"></div>Box-1</div>
+      <div class="swatch"><div class="swatch-color" style="background:#4ecdc4"></div>Box-2</div>
+      <div class="swatch"><div class="swatch-color" style="background:#ffe66d;border-color:#ddd"></div>Box-3</div>
+      <div class="swatch"><div class="swatch-color" style="background:#a29bfe"></div>Box-4</div>
+      <div class="swatch"><div class="swatch-color" style="background:#fd9644"></div>Box-5</div>
+    </div>
+
+    <h3 style="margin-bottom:var(--s3)">Spacing &amp; Radii</h3>
+    <div class="card" style="margin-bottom:var(--s6)">
+      <p style="font-size:13px"><strong>Base unit:</strong> 4 px. Scale: 4, 8, 12, 16, 24, 32, 48, 64 px.<br>
+      <strong>Border radii:</strong> sm=6 px (chips), md=12 px (cards), lg=20 px (modals/screens), pill=999 px (badges).<br>
+      <strong>Shadows:</strong> Card <code>0 2px 12px rgba(0,0,0,.08)</code> · Float <code>0 8px 32px rgba(0,0,0,.14)</code>.</p>
+    </div>
+
+    <h3 style="margin-bottom:var(--s3)">Motion principles</h3>
+    <div class="card">
+      <p style="font-size:13px">
+        • Task completion: checkbox fills with a scale-up + checkmark draw animation (200 ms ease-out).<br>
+        • View toggle: slide + crossfade between List and Box views (300 ms cubic-bezier(.4,0,.2,1)).<br>
+        • New task: slides in from bottom with opacity 0→1 (180 ms).<br>
+        • Delete: slides left + fades (150 ms) then collapses height (150 ms delayed).<br>
+        • Box cards: staggered entrance on filter change (50 ms delay per card).<br>
+        • Reminder bell: gentle ring animation when reminder is active.
+      </p>
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════ 8. TECH STACK ═══════════════════ -->
+  <section>
+    <p class="section-label">08 — Tech Stack</p>
+    <h2>What to use</h2>
+    <div class="stack-row">
+      <div class="stack-chip"><span>🏗️</span> HTML5 / CSS3 / Vanilla JS <em>(or Preact)</em></div>
+      <div class="stack-chip"><span>🔥</span> Firebase 10 (Firestore + Auth + Hosting)</div>
+      <div class="stack-chip"><span>⚙️</span> Service Worker (Workbox)</div>
+      <div class="stack-chip"><span>📦</span> Vite (build tool)</div>
+      <div class="stack-chip"><span>🔊</span> Web Speech API (TTS)</div>
+      <div class="stack-chip"><span>🔔</span> Notifications API</div>
+      <div class="stack-chip"><span>📲</span> Web App Manifest</div>
+      <div class="stack-chip"><span>🖱️</span> SortableJS (drag &amp; drop)</div>
+      <div class="stack-chip"><span>📅</span> Vanilla calendar (no heavy lib)</div>
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════ 9. FILE STRUCTURE ═══════════════════ -->
+  <section>
+    <p class="section-label">09 — Suggested File Structure</p>
+    <h2>Project layout</h2>
+    <div class="card">
+      <div class="code-block"><span class="cmt">taskflow/</span>
+├── <span class="key">public/</span>
+│   ├── manifest.json          <span class="cmt"># PWA manifest</span>
+│   ├── sw.js                  <span class="cmt"># Service Worker (Workbox)</span>
+│   └── icons/                 <span class="cmt"># 192×192, 512×512 PNG icons</span>
+├── <span class="key">src/</span>
+│   ├── <span class="key">views/</span>
+│   │   ├── ListView.js        <span class="cmt"># View 1 — minimal dark list</span>
+│   │   └── BoxCalendarView.js <span class="cmt"># View 2 — colourful boxes + calendar</span>
+│   ├── <span class="key">components/</span>
+│   │   ├── TaskItem.js        <span class="cmt"># Single task row (used in both views)</span>
+│   │   ├── AddTaskModal.js    <span class="cmt"># Bottom sheet: title, date, time, colour</span>
+│   │   ├── ReminderBell.js    <span class="cmt"># Notification scheduler</span>
+│   │   ├── TTSPlayer.js       <span class="cmt"># TTS controls</span>
+│   │   ├── MiniCalendar.js    <span class="cmt"># Calendar widget for View 2</span>
+│   │   └── Toast.js           <span class="cmt"># Undo-delete toast</span>
+│   ├── <span class="key">firebase/</span>
+│   │   ├── config.js          <span class="cmt"># Firebase init (replace with your keys)</span>
+│   │   ├── tasks.js           <span class="cmt"># CRUD helpers (addTask, updateTask…)</span>
+│   │   └── auth.js            <span class="cmt"># Google + anonymous sign-in</span>
+│   ├── <span class="key">styles/</span>
+│   │   ├── tokens.css         <span class="cmt"># CSS custom properties (design tokens)</span>
+│   │   ├── list-view.css
+│   │   └── box-view.css
+│   └── main.js                <span class="cmt"># App entry point, view routing</span>
+├── index.html
+├── vite.config.js
+└── package.json
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════ 10. UX EDGE CASES ═══════════════════ -->
+  <section>
+    <p class="section-label">10 — UX Edge Cases &amp; Interactions</p>
+    <h2>Don't forget these</h2>
+    <div class="card-grid">
+      <div class="feature-card">
+        <h3>Empty state</h3>
+        <p style="font-size:13px">Show a friendly illustration + italic copy ("Nothing here yet — add your first task ↓") in both views.</p>
+      </div>
+      <div class="feature-card blue">
+        <h3>Long task titles</h3>
+        <p style="font-size:13px">List view: truncate at 1 line with ellipsis. Box view: allow 2 lines max, then ellipsis. Tap to expand.</p>
+      </div>
+      <div class="feature-card amber">
+        <h3>Offline banner</h3>
+        <p style="font-size:13px">Thin yellow banner at the top: "You're offline — changes will sync when back online". Dismiss button.</p>
+      </div>
+      <div class="feature-card green">
+        <h3>Notification denied</h3>
+        <p style="font-size:13px">If user denies notification permission, show a settings nudge: "Enable notifications to get reminders" with link to browser settings.</p>
+      </div>
+      <div class="feature-card violet">
+        <h3>Many tasks</h3>
+        <p style="font-size:13px">Virtualised list for performance beyond 200 tasks. Use IntersectionObserver for lazy rendering.</p>
+      </div>
+      <div class="feature-card">
+        <h3>Overdue tasks</h3>
+        <p style="font-size:13px">Tasks past their due time get a red due-date badge. A badge counter on the app header shows total overdue count.</p>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════ 11. ENHANCEMENT PROMPTS ═══════════════════ -->
+  <section>
+    <p class="section-label">11 — AI Editor Enhancement Prompts</p>
+    <h2>What to ask your AI editor (e.g. Cursor / Copilot / v0)</h2>
+    <div class="card">
+      <p style="font-size:13px;margin-bottom:var(--s3)">Use these prompts when iterating with AI code editors after scaffolding:</p>
+      <div style="display:flex;flex-direction:column;gap:var(--s2)">
+        <div style="background:var(--paper);border:1px solid var(--border);border-radius:var(--r-sm);padding:var(--s3) var(--s4);font-size:12px">
+          <strong>View 1:</strong> "Implement the dark-mode list view from the spec. Each task row should have: circle checkbox, title, optional due-time badge, star icon on the right. Clicking the circle should animate completion."
+        </div>
+        <div style="background:var(--paper);border:1px solid var(--border);border-radius:var(--r-sm);padding:var(--s3) var(--s4);font-size:12px">
+          <strong>View 2:</strong> "Build the colourful box grid. Each task is a card with a pastel background colour from the task's <code>color</code> field. Below the grid, render a mini calendar that highlights days with tasks."
+        </div>
+        <div style="background:var(--paper);border:1px solid var(--border);border-radius:var(--r-sm);padding:var(--s3) var(--s4);font-size:12px">
+          <strong>TTS:</strong> "Add Web Speech API TTS. Speaker icon per task, a 'Read All' FAB, settings panel for voice/rate/pitch stored in localStorage."
+        </div>
+        <div style="background:var(--paper);border:1px solid var(--border);border-radius:var(--r-sm);padding:var(--s3) var(--s4);font-size:12px">
+          <strong>Firebase:</strong> "Wire up Firestore using the schema in the spec. Use <code>onSnapshot</code> for real-time updates. Offline persistence enabled. Auth: Google + anonymous with uid-scoped paths."
+        </div>
+        <div style="background:var(--paper);border:1px solid var(--border);border-radius:var(--r-sm);padding:var(--s3) var(--s4);font-size:12px">
+          <strong>Reminders:</strong> "Schedule Web Notifications using a Service Worker interval that checks Firestore every minute for due tasks. Include Snooze action buttons (+10 min, +30 min)."
+        </div>
+        <div style="background:var(--paper);border:1px solid var(--border);border-radius:var(--r-sm);padding:var(--s3) var(--s4);font-size:12px">
+          <strong>PWA:</strong> "Generate manifest.json, register Service Worker via Workbox, add install prompt logic after 3rd visit. Ensure offline shell works."
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════ FOOTER ═══════════════════ -->
+  <footer>
+    <div><strong>TaskFlow PWA</strong> — Product Spec v1.0</div>
+    <div>Generated · May 2026 · Use this doc as the source of truth for all AI-assisted builds</div>
+  </footer>
+
+</div>
+</body>
+</html>
